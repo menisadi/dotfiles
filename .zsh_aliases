@@ -131,7 +131,7 @@ websum() {
 }
 
 # Pick a link from the bejw reading list and read it.
-# Usage: bj [-f|--filter] [-l|--list] [-t|--table] [-p|--pager] [--read] [query]
+# Usage: bj [-f|--filter] [-l|--list] [-t|--table] [-p|--pager] [-i|--images] [--read] [query]
 bj() {
  local mode="filter" view="viewer" include=() url
 
@@ -141,15 +141,17 @@ bj() {
    -l | --list) mode="list" && shift ;;
    -t | --table) mode="table" && shift ;;
    -p | --pager) view="pager" && shift ;;
+   -i | --images) view="images" && shift ;;
    --read) include=(--include-read) && shift ;;
    -h | --help)
-    echo "Usage: bj [-f|--filter] [-l|--list] [-t|--table] [-p|--pager] [--read] [query]"
+    echo "Usage: bj [-f|--filter] [-l|--list] [-t|--table] [-p|--pager] [-i|--images] [--read] [query]"
     echo "  Pick:"
     echo "    -f, --filter  Fuzzy-filter by title; [query] pre-fills the search (default)"
     echo "    -l, --list    Pick from a plain title list"
     echo "    -t, --table   Pick from a column table"
     echo "  View: leaf viewer with TOC and search (default)"
     echo "    -p, --pager   Read leaf's rendered output in less"
+    echo "    -i, --images  Render with mdcat (inline images, no pager)"
     echo "  Other:"
     echo "        --read    Include links already marked as read"
     return 0
@@ -177,11 +179,11 @@ bj() {
   return 1
  fi
 
- if [[ "$view" == "pager" ]]; then
-  webread "$url" | leaf --inline ansi | less -R
- else
-  webread "$url" | leaf
- fi
+ case "$view" in
+ pager) webread "$url" | leaf --inline ansi | less -R ;;
+ images) webread "$url" | mdcat ;;
+ *) webread "$url" | leaf ;;
+ esac
 }
 
 bejwc() {
