@@ -6,4 +6,5 @@
 /.vim/*
 /.agents/skills/graphify
 /.agents/skills/synced
+/.agents/skills/rex
 /.agents/skills/.trash
