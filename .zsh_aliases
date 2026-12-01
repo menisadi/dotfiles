@@ -606,3 +606,16 @@ leaf() {
  [[ $(defaults read -g AppleInterfaceStyle 2>/dev/null) == Dark ]] && theme=kanagawa-wave
  LEAF_THEME=$theme command leaf "$@"
 }
+
+# hskey: check if a key is free for ⌃⌥⌘ and ⌃⇧ in Hammerspoon (e.g. `hskey h`)
+hskey() {
+ hs -c "
+  local k = '${1:u}'
+  for _, m in ipairs({ {'ctrl','alt','cmd'}, {'ctrl','shift'} }) do
+   local p = (#m == 3) and '⌃⌥⌘' or '⌃⇧'
+   local s = hs.hotkey.systemAssigned(m, k) and 'macOS shortcut'
+    or hs.hotkey.assignable(m, k) and 'free'
+    or 'taken (Hammerspoon or another app)'
+   print(p .. k .. '  ' .. s)
+  end"
+}
