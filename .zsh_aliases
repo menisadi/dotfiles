@@ -196,10 +196,21 @@ bejwc() {
 }
 
 # Cache unread bejw articles (up to 15) for offline reading via webread.
+# Usage: bjsync [-r|--refresh]  (--refresh re-fetches already cached articles)
 bjsync() {
+ local refresh=()
+ case "$1" in
+ -r | --refresh) refresh=(--refresh) ;;
+ -h | --help)
+  echo "Usage: bjsync [-r|--refresh]"
+  echo "  -r, --refresh  Re-fetch articles even if already cached"
+  return 0
+  ;;
+ esac
+
  bejw list --format jsonl | jq -r .url | head -n 15 |
   while read -r url; do
-   webread --quiet "$url" && echo "✓ $url" || echo "✗ $url"
+   webread "${refresh[@]}" --quiet "$url" && echo "✓ $url" || echo "✗ $url"
   done
 }
 
