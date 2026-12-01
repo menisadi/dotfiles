@@ -599,3 +599,10 @@ shipit() {
  gh pr merge "$pr" --squash || return 1
  git switch main && git pull origin main
 }
+
+# leaf: follow macOS light/dark appearance (--theme still overrides)
+leaf() {
+ local theme=flexoki-light
+ [[ $(defaults read -g AppleInterfaceStyle 2>/dev/null) == Dark ]] && theme=kanagawa-wave
+ LEAF_THEME=$theme command leaf "$@"
+}
