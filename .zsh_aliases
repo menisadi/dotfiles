@@ -131,7 +131,7 @@ websum() {
 }
 
 # Pick a link from the bejw reading list and read it.
-# Usage: bj [-f|--filter] [-l|--list] [-t|--table] [-P|--pager] [-T|--tui] [--read] [query]
+# Usage: bj [-f|--filter] [-l|--list] [-t|--table] [-P|--pager] [--read] [query]
 bj() {
  local mode="filter" view="viewer" include=() url
 
@@ -141,16 +141,14 @@ bj() {
    -l | --list) mode="list" && shift ;;
    -t | --table) mode="table" && shift ;;
    -P | --pager) view="pager" && shift ;;
-   -T | --tui) view="viewer" && shift ;;
    --read) include=(--include-read) && shift ;;
    -h | --help)
-    echo "Usage: bj [-f|--filter] [-l|--list] [-t|--table] [-P|--pager] [-T|--tui] [--read] [query]"
+    echo "Usage: bj [-f|--filter] [-l|--list] [-t|--table] [-P|--pager] [--read] [query]"
     echo "  Pick:"
     echo "    -f, --filter  Fuzzy-filter by title; [query] pre-fills the search (default)"
     echo "    -l, --list    Pick from a plain title list"
     echo "    -t, --table   Pick from a column table"
-    echo "  View:"
-    echo "    -T, --tui     Read in the leaf viewer, with TOC and search (default)"
+    echo "  View: leaf viewer with TOC and search (default)"
     echo "    -P, --pager   Read leaf's rendered output in less"
     echo "  Other:"
     echo "        --read    Include links already marked as read"
