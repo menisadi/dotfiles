@@ -3,7 +3,8 @@
 # - lazygit
 # - lazydocker
 # - neofetch
-# - glow
+# - leaf
+# - mdcat
 # - trafilatura
 # - newsboat
 # - csvlens
@@ -126,13 +127,13 @@ wcurl() { trafilatura -u "$1" --output-format txt 2>/dev/null | wc -w; }
 websum() {
  trafilatura --markdown -u "$1" |
   llm -m mlx-community/Qwen3-4B-4bit-DWQ-053125 "Summarize this article in markdown. Write one short overview paragraph, then 4-5 bullet points covering the key ideas. Be concise — the entire summary should fit in under 20 lines." |
-  glow -
+  leaf --inline ansi
 }
 
 # Pick a link from the bejw reading list and read it.
 # Usage: bj [-f|--filter] [-l|--list] [-t|--table] [-P|--pager] [-T|--tui] [--read] [query]
 bj() {
- local mode="filter" view="pager" include=() url
+ local mode="filter" view="viewer" include=() url
 
  while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -140,7 +141,7 @@ bj() {
    -l | --list) mode="list" && shift ;;
    -t | --table) mode="table" && shift ;;
    -P | --pager) view="pager" && shift ;;
-   -T | --tui) view="tui" && shift ;;
+   -T | --tui) view="viewer" && shift ;;
    --read) include=(--include-read) && shift ;;
    -h | --help)
     echo "Usage: bj [-f|--filter] [-l|--list] [-t|--table] [-P|--pager] [-T|--tui] [--read] [query]"
@@ -149,8 +150,8 @@ bj() {
     echo "    -l, --list    Pick from a plain title list"
     echo "    -t, --table   Pick from a column table"
     echo "  View:"
-    echo "    -P, --pager   Read in the glow pager (default)"
-    echo "    -T, --tui     Read in the glow TUI, with line numbers"
+    echo "    -T, --tui     Read in the leaf viewer, with TOC and search (default)"
+    echo "    -P, --pager   Read leaf's rendered output in less"
     echo "  Other:"
     echo "        --read    Include links already marked as read"
     return 0
@@ -178,10 +179,10 @@ bj() {
   return 1
  fi
 
- if [[ "$view" == "tui" ]]; then
-  webread "$url" | glow -t -l
+ if [[ "$view" == "pager" ]]; then
+  webread "$url" | leaf --inline ansi | less -R
  else
-  webread "$url" | glow -p
+  webread "$url" | leaf
  fi
 }
 

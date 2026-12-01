@@ -3,7 +3,7 @@
 # - lazygit
 # - lazydocker
 # - neofetch
-# - glow
+# - leaf
 # - trafilatura
 # - newsboat
 # - csvlens
@@ -92,7 +92,7 @@ bjc() {
   local url
   url=$(bejw list --format jsonl --no-header | jq -r '.url' | gum choose)
   if [[ -n "$url" ]]; then
-    trafilatura --markdown -u "$url" | glow -p
+    trafilatura --markdown -u "$url" | leaf
   else
     echo "No URL selected."
   fi
@@ -102,7 +102,7 @@ bj() {
   local url
   url=$(bejw list --format csv | gum table | awk -F',' '{print $NF}')
   if [[ -n "$url" ]]; then
-    trafilatura --markdown -u "$url" | glow -p
+    trafilatura --markdown -u "$url" | leaf
   else
     echo "No URL selected."
   fi
