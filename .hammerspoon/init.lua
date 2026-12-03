@@ -393,3 +393,5 @@ bind({ "ctrl", "alt", "cmd" }, "K", "Show cheat sheet", function()
 	cheatSheetChooser:choices(bindings)
 	cheatSheetChooser:show()
 end)
+
+require("hs.ipc")
