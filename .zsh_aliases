@@ -130,89 +130,9 @@ websum() {
   leaf --inline ansi
 }
 
-# Pick a link from the bejw reading list and read it.
-# Usage: bj [-f|--filter] [-l|--list] [-t|--table] [-p|--pager] [-i|--images] [--read] [query]
-bj() {
- local mode="filter" view="viewer" include=() url
-
- while [[ $# -gt 0 ]]; do
-  case "$1" in
-   -f | --filter) mode="filter" && shift ;;
-   -l | --list) mode="list" && shift ;;
-   -t | --table) mode="table" && shift ;;
-   -p | --pager) view="pager" && shift ;;
-   -i | --images) view="images" && shift ;;
-   --read) include=(--include-read) && shift ;;
-   -h | --help)
-    echo "Usage: bj [-f|--filter] [-l|--list] [-t|--table] [-p|--pager] [-i|--images] [--read] [query]"
-    echo "  Pick:"
-    echo "    -f, --filter  Fuzzy-filter by title; [query] pre-fills the search (default)"
-    echo "    -l, --list    Pick from a plain title list"
-    echo "    -t, --table   Pick from a column table"
-    echo "  View: leaf viewer with TOC and search (default)"
-    echo "    -p, --pager   Read leaf's rendered output in less"
-    echo "    -i, --images  Render with mdcat (inline images, no pager)"
-    echo "  Other:"
-    echo "        --read    Include links already marked as read"
-    return 0
-    ;;
-   *) break ;;
-  esac
- done
-
- case "$mode" in
- table)
-  url=$(bejw list "${include[@]}" --format csv | gum table | awk -F',' '{print $NF}')
-  ;;
- list | filter)
-  local picker=(gum choose)
-  [[ "$mode" == "filter" ]] && picker=(gum filter --value "$*")
-  url=$(bejw list "${include[@]}" --format jsonl |
-   jq -r '[.title, .url] | @tsv' |
-   "${picker[@]}" |
-   cut -f2)
-  ;;
- esac
-
- if [[ -z "$url" ]]; then
-  echo "No URL selected."
-  return 1
- fi
-
- case "$view" in
- pager) webread "$url" | leaf --inline ansi | less -R ;;
- images) webread "$url" | mdcat ;;
- *) webread "$url" | leaf ;;
- esac
-}
-
-bejwc() {
- bejw list --format jsonl |
-  jq -r '[.url, .title] | @tsv' |
-  while IFS=$'\t' read -r url title; do
-   words=$(webread "$url" 2>/dev/null | wc -w | tr -d ' ')
-   printf "%6s  %s\n" "$words" "$title"
-  done
-}
-
-# Cache unread bejw articles (up to 15) for offline reading via webread.
-# Usage: bjsync [-r|--refresh]  (--refresh re-fetches already cached articles)
-bjsync() {
- local refresh=()
- case "$1" in
- -r | --refresh) refresh=(--refresh) ;;
- -h | --help)
-  echo "Usage: bjsync [-r|--refresh]"
-  echo "  -r, --refresh  Re-fetch articles even if already cached"
-  return 0
-  ;;
- esac
-
- bejw list --format jsonl | jq -r .url | head -n 15 |
-  while read -r url; do
-   webread "${refresh[@]}" --quiet "$url" && echo "✓ $url" || echo "✗ $url"
-  done
-}
+# bejw reading list (see ~/bin/bj)
+alias bjsync='bj sync'
+alias bejwc='bj wc'
 
 # --- weather ---
 alias wth="curl -s 'wttr.in/{Yeruham,Tel+Aviv,Ein+Hacarmel,Chicago,Baltimore}?format=%l:+%c+%t++⏰+%T\n' | sed 's/.....$//'"
