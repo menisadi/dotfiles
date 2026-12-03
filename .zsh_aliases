@@ -9,7 +9,6 @@
 # - newsboat
 # - csvlens
 # - gping
-# - timewarrior
 # - spotify_player
 # - git-graph
 # - yazi
@@ -30,7 +29,6 @@
 # - move_csv
 # - since
 # - pomo
-# - timew_pom
 # - graphfold
 # - git_compress
 # - list_errors
@@ -95,28 +93,7 @@ cheat() {
  curl "https://cheat.sh/$1"
 }
 
-# --- time tracking ---
-alias tw='timew'
-alias twt='timew start'
-alias twc='timew continue'
-alias twp='timew stop'
-alias twm='timew summary sunday - eod'
-
-twg() {
- local tags
- tags=$(
-  timew tags | tail -n +4 | awk '{print $1}' |
-   gum filter --no-limit |
-   tr '\n' ' '
- )
-
- [[ -z "${tags//[[:space:]]/}" ]] && return 0
-
- timew start ${=tags}
-}
-
 alias pom='pomo -w $(( $(tput cols) * 80 / 100 ))'
-alias tpm='timew_pom'
 
 # --- reading list / web ---
 alias nwb='newsboat'
@@ -252,21 +229,7 @@ alias jel='jira-pick epic'
 alias jpw='jira-pick week'
 alias jpws='jira-pick set-week'
 
-# --- task / publishing ---
-# Create a taskwarrior task for the current git branch.
-# project = repo name; tag = Jira key from the branch (hyphen -> underscore).
-# Usage: tnew ["description"]  (defaults to the branch name)
-tnew() {
- local root repo key
- root=$(git rev-parse --show-toplevel 2>/dev/null) || {
-  echo "not in a git repo"
-  return 1
- }
- repo=$(basename "$root")
- key=$(git symbolic-ref --short HEAD 2>/dev/null | grep -oE '^[A-Z]+-[0-9]+' | tr '-' '_')
- task add "${*:-$(git symbolic-ref --short HEAD)}" project:"$repo" ${key:+ +"$key"}
-}
-
+# --- publishing ---
 # Copy an HTML file into the html-dump repo, rebuild the index, and publish it via GitHub Pages.
 # Usage: publish_html <path-to-html-file>
 publish_html() {
