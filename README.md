@@ -138,7 +138,7 @@ brew install lazygit lazydocker yazi gum leaf-markdown-viewer mdcat neofetch jq 
 
 ### Optional
 ```bash
-brew install newsboat w3m trafilatura timewarrior bottom csvlens spotify_player
+brew install newsboat w3m trafilatura bottom csvlens spotify_player
 ```
 
 ### Fonts

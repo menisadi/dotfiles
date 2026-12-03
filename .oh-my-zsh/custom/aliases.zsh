@@ -8,7 +8,6 @@
 # - newsboat
 # - csvlens
 # - gping
-# - timewarrior
 # - spotify_player
 # - git-graph
 # - mods
@@ -63,25 +62,6 @@ alias nvims='NVIM_APPNAME=$(find ~/.config -maxdepth 2 -type f -name "init.lua" 
 alias sysinfo='neofetch'
 alias systeminfo='neofetch'
 alias igrep="fzf --bind 'change:reload:rg --column --line-number --no-heading --color=always --smart-case {q} || true' --ansi --layout=reverse --header 'Search in files' --delimiter : --preview 'bat --color=always {1} --highlight-line {2}' --preview-window 'up,60%,border-bottom,+{2}+3/3,~3'"
-
-alias tw='timew'
-alias twt='timew start'
-alias twc='timew continue'
-alias twp='timew stop'
-alias twm='timew summary sunday - eod'
-
-twg() {
-  local tags
-  tags=$(
-    timew tags | tail -n +4 | awk '{print $1}' |
-    gum filter --no-limit |
-    tr '\n' ' '
-  )
-
-  [[ -z "${tags//[[:space:]]/}" ]] && return 0
-
-  timew start ${=tags}
-}
 
 alias nwb='newsboat'
 alias cless='csvlens --color-columns'
