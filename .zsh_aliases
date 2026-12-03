@@ -229,41 +229,6 @@ alias jel='jira-pick epic'
 alias jpw='jira-pick week'
 alias jpws='jira-pick set-week'
 
-# --- publishing ---
-# Copy an HTML file into the html-dump repo, rebuild the index, and publish it via GitHub Pages.
-# Usage: publish_html <path-to-html-file>
-publish_html() {
- local repo="$HOME/Code/personal/html-dump"
- local unlisted=false
- local src=""
-
- while [[ $# -gt 0 ]]; do
-  case "$1" in
-   --unlisted) unlisted=true; shift ;;
-   *) src="$1"; shift ;;
-  esac
- done
-
- if [[ -z "$src" || ! -f "$src" ]]; then
-  echo "Usage: publish_html [--unlisted] <path-to-html-file>"
-  return 1
- fi
-
- local name
- name="$(basename "$src")"
- [[ "$unlisted" == true ]] && name="${name%.html}.unlisted.html"
-
- cp "$src" "$repo/$name" &&
-  (
-   cd "$repo" &&
-    ./generate_index.sh &&
-    git add "$name" index.html &&
-    git commit -m "Add $name" &&
-    git push origin main
-  ) &&
-  echo "https://menisadi.github.io/html-dump/$name"
-}
-
 # --- fzf config ---
 export FZF_CTRL_R_OPTS=$'
   --no-multi-line
