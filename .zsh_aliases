@@ -223,11 +223,11 @@ ask() { llm -m "gemini-3.5-flash" -o thinking_level minimal -t terse "$@"; }
 oask() { llm -m mlx-community/Qwen3-4B-Instruct-2507-4bit -t terse -o max_tokens 4096 "$@"; }
 oaskf() { llm -m mlx-community/Qwen3-4B-Instruct-2507-4bit -t terse "$@"; }
 
-# --- jira --- (see ~/bin/jira-pick)
-alias jv='jira-pick view'
-alias jel='jira-pick epic'
-alias jpw='jira-pick week'
-alias jpws='jira-pick set-week'
+# --- jira --- (see ~/bin/jr)
+alias jv='jr view'
+alias jel='jr epic'
+alias jpw='jr week'
+alias jpws='jr set-week'
 
 # --- fzf config ---
 export FZF_CTRL_R_OPTS=$'
