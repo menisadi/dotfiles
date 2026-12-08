@@ -125,7 +125,7 @@ Alternatives configured: Alacritty, Ghostty
 
 ### Recommended CLI Tools
 ```bash
-brew install lazygit lazydocker yazi gum leaf-markdown-viewer mdcat neofetch jq gping
+brew install lazygit lazydocker yazi leaf-markdown-viewer mdcat neofetch jq gping
 ```
 - **Lazygit / Lazydocker** — TUI for Git and Docker
 - **Yazi** — Terminal file manager
