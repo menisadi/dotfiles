@@ -88,6 +88,7 @@ local launchers = {
 	{ key = "0", name = "Firefox", id = "org.mozilla.firefox" },
 	-- Temporary: trying out the new Rex terminal
 	{ key = "=", name = "Rex", id = "com.superlogical.rex" },
+	{ key = "`", name = "Claude Duet", id = "com.anthropic.aibo.macOS" },
 }
 for _, l in ipairs(launchers) do
 	bind({ "ctrl", "shift" }, l.key, "Launch " .. l.name, function()
