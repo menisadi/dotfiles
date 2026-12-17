@@ -52,19 +52,19 @@ alias eea='eza -a --sort=created --icons=auto --group-directories-first'
 
 # more versitle ls/eza version of the eza aliases
 function e() {
- if [[ "$1" =~ ^[0-9]+$ ]]; then
-  eza --sort=modified -r --icons=always --color=always | head -"$1"
- else
-  eza --sort=modified -r --icons=always --color=always --group-directories-first "$@"
- fi
+	if [[ "$1" =~ ^[0-9]+$ ]]; then
+		eza --sort=modified -r --icons=always --color=always | head -"$1"
+	else
+		eza --sort=modified -r --icons=always --color=always --group-directories-first "$@"
+	fi
 }
 
 function el() {
- if [[ "$1" =~ ^[0-9]+$ ]]; then
-  eza -l --sort=modified -r --icons=always --color=always | head -"$1"
- else
-  eza -l --sort=modified -r --icons=always --color=always --group-directories-first "$@"
- fi
+	if [[ "$1" =~ ^[0-9]+$ ]]; then
+		eza -l --sort=modified -r --icons=always --color=always | head -"$1"
+	else
+		eza -l --sort=modified -r --icons=always --color=always --group-directories-first "$@"
+	fi
 }
 
 # --- neovim ---
@@ -79,18 +79,18 @@ alias adiff='NVIM_APPNAME=astronvim git difftool -t nvimdiff -y'
 alias nvims='NVIM_APPNAME=$(find ~/.config -maxdepth 2 -type f -name "init.lua" -exec dirname {} \; | xargs -I {} basename {} | gum choose) nvim'
 
 nvim-health() {
- local section="${1:-}"
- nvim --headless \
-  +"checkhealth ${section}" \
-  +"lua for _,b in ipairs(vim.api.nvim_list_bufs()) do local n=vim.api.nvim_buf_get_name(b); if n:match('^health://') then for _,l in ipairs(vim.api.nvim_buf_get_lines(b,0,-1,false)) do print(l) end; break end end" \
-  +qall 2>&1
+	local section="${1:-}"
+	nvim --headless \
+		+"checkhealth ${section}" \
+		+"lua for _,b in ipairs(vim.api.nvim_list_bufs()) do local n=vim.api.nvim_buf_get_name(b); if n:match('^health://') then for _,l in ipairs(vim.api.nvim_buf_get_lines(b,0,-1,false)) do print(l) end; break end end" \
+		+qall 2>&1
 }
 
 # --- search / lookup ---
 alias igrep="fzf --bind 'change:reload:rg --column --line-number --no-heading --color=always --smart-case {q} || true' --ansi --layout=reverse --header 'Search in files' --delimiter : --preview 'bat --color=always {1} --highlight-line {2}' --preview-window 'up,60%,border-bottom,+{2}+3/3,~3'"
 
 cheat() {
- curl "https://cheat.sh/$1"
+	curl "https://cheat.sh/$1"
 }
 
 alias pom='pomo -w $(( $(tput cols) * 80 / 100 ))'
@@ -102,9 +102,9 @@ alias cless='csvlens --color-columns'
 wcurl() { trafilatura -u "$1" --output-format txt 2>/dev/null | wc -w; }
 
 websum() {
- trafilatura --markdown -u "$1" |
-  llm -m mlx-community/Qwen3-4B-4bit-DWQ-053125 "Summarize this article in markdown. Write one short overview paragraph, then 4-5 bullet points covering the key ideas. Be concise — the entire summary should fit in under 20 lines." |
-  leaf --inline ansi
+	trafilatura --markdown -u "$1" |
+		llm -m mlx-community/Qwen3-4B-4bit-DWQ-053125 "Summarize this article in markdown. Write one short overview paragraph, then 4-5 bullet points covering the key ideas. Be concise — the entire summary should fit in under 20 lines." |
+		leaf --inline ansi
 }
 
 # bejw reading list (see ~/bin/bj)
@@ -116,7 +116,7 @@ alias wth="curl -s 'wttr.in/{Yeruham,Tel+Aviv,Ein+Hacarmel,Chicago,Baltimore}?fo
 
 # --- network ---
 pgc() {
- ping -i 1 google.com | awk -F'time=' '{
+	ping -i 1 google.com | awk -F'time=' '{
 		if ($2 ~ /ms/) {
 			split($2, a, " ms"); time=a[1]
 			if (time < 50)       printf "\033[32mGood \033[0m"
@@ -143,72 +143,72 @@ alias vm='vibemark'
 
 # Simple mkdir-cd combo
 mkcd() {
- mkdir -p "$1" && cd "$1"
+	mkdir -p "$1" && cd "$1"
 }
 
 record() {
- local default_file="record.log"
+	local default_file="record.log"
 
- # Check if a command is provided
- if [ -z "$1" ]; then
-  echo "No command provided. Usage: run_and_log 'command' [filename]"
-  return 1
- fi
+	# Check if a command is provided
+	if [ -z "$1" ]; then
+		echo "No command provided. Usage: run_and_log 'command' [filename]"
+		return 1
+	fi
 
- # Get the command to run
- local command="$1"
+	# Get the command to run
+	local command="$1"
 
- # Get the file name if provided, otherwise use the default
- local filename="${2:-$default_file}"
+	# Get the file name if provided, otherwise use the default
+	local filename="${2:-$default_file}"
 
- # Run the command and use tee to write to the file and output to terminal
- eval "$command" | tee "$filename"
+	# Run the command and use tee to write to the file and output to terminal
+	eval "$command" | tee "$filename"
 }
 
 # yazi shell wrapper
 function yy() {
- local tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
- yazi "$@" --cwd-file="$tmp"
- if cwd="$(cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-  builtin cd -- "$cwd"
- fi
- rm -f -- "$tmp"
+	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+	yazi "$@" --cwd-file="$tmp"
+	if cwd="$(cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+		builtin cd -- "$cwd"
+	fi
+	rm -f -- "$tmp"
 }
 
 topcmds() {
- local n="${1:-20}"
- fc -ln 1 |
-  sed -E 's/^[[:space:]]*//' |
-  awk 'NF{
+	local n="${1:-20}"
+	fc -ln 1 |
+		sed -E 's/^[[:space:]]*//' |
+		awk 'NF{
     cmd=$1
     if (cmd=="sudo") cmd=$2
     a[cmd]++
   } END{
     for (c in a) printf "%d\t%s\n", a[c], c
   }' |
-  sort -nr | head -n "$n" |
-  gum table -p -s $'\t' -c Count -c Command
+		sort -nr | head -n "$n" |
+		gum table -p -s $'\t' -c Count -c Command
 }
 
 # --- LLM helpers ---
 _llmsh_impl() {
- local model="$1"
- shift
- local cmd
- cmd=$(llm -m "$model" \
-  -s "Reply with the raw shell command only. No explanation, no commentary, no code fences, no backticks." \
-  -x \
-  "$@")
- echo "$ $cmd"
- print -n "[e]xecute  [y]ank  [q]uit: "
- read -rk 1 choice
- echo
+	local model="$1"
+	shift
+	local cmd
+	cmd=$(llm -m "$model" \
+		-s "Reply with the raw shell command only. No explanation, no commentary, no code fences, no backticks." \
+		-x \
+		"$@")
+	echo "$ $cmd"
+	print -n "[e]xecute  [y]ank  [q]uit: "
+	read -rk 1 choice
+	echo
 
- case $choice in
- e) echo && eval "$cmd" ;;
- y) echo "$cmd" | pbcopy && echo "Copied." ;;
- *) echo "Canceled." ;;
- esac
+	case $choice in
+	e) echo && eval "$cmd" ;;
+	y) echo "$cmd" | pbcopy && echo "Copied." ;;
+	*) echo "Canceled." ;;
+	esac
 }
 
 llmsh() { _llmsh_impl "gemini-3.5-flash" "$@"; }
@@ -248,47 +248,47 @@ export FZF_CTRL_R_OPTS=$'
 
 # --- calls ---
 callidx() {
- call ls --color always "$@" | bidi_fix | less -RSFX
+	call ls --color always "$@" | bidi_fix | less -RSFX
 }
 
 # Pick a call with fzf: enter shows it, ctrl-y copies its hash to the clipboard.
 callfzf() {
- local out key hash
- out=$(call ls --color always --limit 1000 "$@" \
-  | fzf --ansi --no-sort --expect=ctrl-y \
-   --header 'enter: show • ctrl-y: copy id' \
-   --preview 'call show --color always $(grep -oE "#[0-9a-f]+" <<< {} | tr -d "#") | bidi_fix | bat --paging=never --color=never --style=plain' \
-   --preview-window 'down,65%,border-top,wrap') || return
- key=$(head -1 <<< "$out")
- hash=$(tail -n +2 <<< "$out" | grep -oE '#[0-9a-f]+' | tr -d '#')
- [[ -z "$hash" ]] && return
+	local out key hash
+	out=$(call ls --color always --limit 1000 "$@" |
+		fzf --ansi --no-sort --expect=ctrl-y \
+			--header 'enter: show • ctrl-y: copy id' \
+			--preview 'call show --color always $(grep -oE "#[0-9a-f]+" <<< {} | tr -d "#") | bidi_fix | bat --paging=never --color=never --style=plain' \
+			--preview-window 'down,65%,border-top,wrap') || return
+	key=$(head -1 <<<"$out")
+	hash=$(tail -n +2 <<<"$out" | grep -oE '#[0-9a-f]+' | tr -d '#')
+	[[ -z "$hash" ]] && return
 
- if [[ "$key" == "ctrl-y" ]]; then
-  printf %s "$hash" | pbcopy && echo "Copied $hash"
- else
-  call show --color always "$hash" | bidi_fix | bat --paging=always --color=never --style=plain
- fi
+	if [[ "$key" == "ctrl-y" ]]; then
+		printf %s "$hash" | pbcopy && echo "Copied $hash"
+	else
+		call show --color always "$hash" | bidi_fix | bat --paging=always --color=never --style=plain
+	fi
 }
 
 # --- git ---
 # Create a PR from the current branch, squash-merge it, then update main.
 shipit() {
- local pr
- pr=$(gh pr create --fill) || return 1
- gh pr merge "$pr" --squash || return 1
- git switch main && git pull origin main
+	local pr
+	pr=$(gh pr create --fill) || return 1
+	gh pr merge "$pr" --squash || return 1
+	git switch main && git pull origin main
 }
 
 # leaf: follow macOS light/dark appearance (--theme still overrides)
 leaf() {
- local theme=flexoki-light
- [[ $(defaults read -g AppleInterfaceStyle 2>/dev/null) == Dark ]] && theme=kanagawa-wave
- LEAF_THEME=$theme command leaf "$@"
+	local theme=flexoki-light
+	[[ $(defaults read -g AppleInterfaceStyle 2>/dev/null) == Dark ]] && theme=kanagawa-wave
+	LEAF_THEME=$theme command leaf "$@"
 }
 
 # hskey: check if a key is free for ⌃⌥⌘ and ⌃⇧ in Hammerspoon (e.g. `hskey h`)
 hskey() {
- hs -c "
+	hs -c "
   local k = '${1:u}'
   for _, m in ipairs({ {'ctrl','alt','cmd'}, {'ctrl','shift'} }) do
    local p = (#m == 3) and '⌃⌥⌘' or '⌃⇧'
@@ -298,3 +298,6 @@ hskey() {
    print(p .. k .. '  ' .. s)
   end"
 }
+
+# hogs: top N processes by CPU (default 3)
+hogs() { ps -Aceo pcpu,pmem,pid,comm -r | head -n $((${1:-3} + 1)); }
