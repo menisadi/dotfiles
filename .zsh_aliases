@@ -192,13 +192,31 @@ topcmds() {
 
 # --- LLM helpers ---
 _llmsh_impl() {
-	local model="$1"
-	shift
-	local cmd
-	cmd=$(llm -m "$model" \
-		-s "Reply with the raw shell command only. No explanation, no commentary, no code fences, no backticks." \
-		-x \
-		"$@")
+	local model="$1" fallback="$2"
+	shift 2
+	local cmd err errfile
+	errfile=$(mktemp -t llmsh-err.XXXXXX)
+
+	_llmsh_run() {
+		llm -m "$1" \
+			-s "Reply with the raw shell command only. No explanation, no commentary, no code fences, no backticks." \
+			-x \
+			"${@:2}" 2>"$errfile"
+	}
+
+	if ! cmd=$(_llmsh_run "$model" "$@"); then
+		err=$(<"$errfile")
+		if [[ -n "$fallback" && "$err" =~ "high demand|overloaded|unavailable|503|429|rate" ]]; then
+			echo "⚠ $model busy, falling back to $fallback" >&2
+			cmd=$(_llmsh_run "$fallback" "$@") || err=$(<"$errfile")
+		fi
+		if [[ -z "$cmd" ]]; then
+			echo "${err:-llm failed with no output}" >&2
+			rm -f "$errfile"
+			return 1
+		fi
+	fi
+	rm -f "$errfile"
 	echo "$ $cmd"
 	print -n "[e]xecute  [y]ank  [q]uit: "
 	read -rk 1 choice
@@ -211,8 +229,8 @@ _llmsh_impl() {
 	esac
 }
 
-llmsh() { _llmsh_impl "gemini-3.5-flash" "$@"; }
-ollmsh() { _llmsh_impl "mlx-community/Qwen3-4B-Instruct-2507-4bit" "$@"; }
+llmsh() { _llmsh_impl "gemini-3.5-flash" "gemini-3.1-flash-lite" "$@"; }
+ollmsh() { _llmsh_impl "mlx-community/Qwen3-4B-Instruct-2507-4bit" "" "$@"; }
 alias ai=llmsh
 alias oai=ollmsh
 
