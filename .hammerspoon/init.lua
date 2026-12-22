@@ -147,19 +147,17 @@ bind({ "ctrl", "alt", "cmd" }, "B", "Center focused window almost full", centerA
 bind({ "ctrl", "alt", "cmd" }, "N", "Center all visible windows almost full", centerAlmostFullAll)
 bind({ "ctrl", "alt", "cmd" }, "M", "Maximize all visible windows", maximizeAll)
 
--- Spotify controls
-local function ifSpotifyRunning(fn)
+-- Media controls: send system media keys so they reach whatever owns Now Playing
+-- (Spotify desktop, spotify_player with enable_media_control, etc.)
+local function mediaKey(key)
 	return function()
-		if hs.spotify.isRunning() then
-			fn()
-		else
-			hs.alert.show("Spotify is not running")
-		end
+		hs.eventtap.event.newSystemKeyEvent(key, true):post()
+		hs.eventtap.event.newSystemKeyEvent(key, false):post()
 	end
 end
-bind({ "ctrl", "alt", "cmd" }, "P", "Spotify play/pause", ifSpotifyRunning(hs.spotify.playpause))
-bind({ "ctrl", "alt", "cmd" }, "]", "Spotify next track", ifSpotifyRunning(hs.spotify.next))
-bind({ "ctrl", "alt", "cmd" }, "[", "Spotify previous track", ifSpotifyRunning(hs.spotify.previous))
+bind({ "ctrl", "alt", "cmd" }, "P", "Media play/pause", mediaKey("PLAY"))
+bind({ "ctrl", "alt", "cmd" }, "]", "Media next track", mediaKey("NEXT"))
+bind({ "ctrl", "alt", "cmd" }, "[", "Media previous track", mediaKey("PREVIOUS"))
 
 -- Now Playing HUD (canvas popup with album art)
 local nowPlayingCanvas = nil
@@ -176,12 +174,12 @@ local function hideNowPlayingHUD()
 	end
 end
 
-local function buildNowPlayingHUD(artwork)
+local function buildNowPlayingHUD(info, artwork)
 	hideNowPlayingHUD()
 
-	local track = hs.spotify.getCurrentTrack() or "Unknown Track"
-	local artist = hs.spotify.getCurrentArtist() or "Unknown Artist"
-	local album = hs.spotify.getCurrentAlbum() or ""
+	local track = info.track or "Unknown Track"
+	local artist = info.artist or "Unknown Artist"
+	local album = info.album or ""
 
 	local w, h, pad, art = 475, 125, 15, 95
 	local screenFrame = screen.mainScreen():frame()
@@ -252,17 +250,54 @@ local function buildNowPlayingHUD(artwork)
 	end)
 end
 
+local function displayNowPlaying(info)
+	if info.artworkURL and info.artworkURL ~= "" then
+		hs.image.imageFromURL(info.artworkURL, function(img)
+			buildNowPlayingHUD(info, img)
+		end)
+	else
+		buildNowPlayingHUD(info, nil)
+	end
+end
+
+-- Fallback when the desktop app isn't running: ask the spotify_player TUI
+local function nowPlayingFromSpotifyPlayer()
+	hs.task
+		.new("/opt/homebrew/bin/spotify_player", function(exitCode, stdout)
+			local data = exitCode == 0 and hs.json.decode(stdout or "") or nil
+			local item = data and data.item
+			if not item then
+				hs.alert.show("Nothing playing")
+				return
+			end
+			local artists = {}
+			for _, a in ipairs(item.artists or {}) do
+				table.insert(artists, a.name)
+			end
+			local images = item.album and item.album.images or {}
+			displayNowPlaying({
+				track = item.name,
+				artist = #artists > 0 and table.concat(artists, ", ") or nil,
+				album = item.album and item.album.name,
+				artworkURL = images[1] and images[1].url,
+			})
+		end, { "get", "key", "playback" })
+		:start()
+end
+
 local function showNowPlayingHUD()
-	if not hs.spotify.isRunning() then
-		hs.alert.show("Spotify is not running")
+	-- Match by bundle ID: hs.spotify.isRunning() matches by name and also
+	-- catches spotify_player, then AppleScript would launch the desktop app
+	if not app.get("com.spotify.client") then
+		nowPlayingFromSpotifyPlayer()
 		return
 	end
-	local artworkURL = hs.spotify.getCurrentTrackArtworkURL()
-	if artworkURL and artworkURL ~= "" then
-		hs.image.imageFromURL(artworkURL, buildNowPlayingHUD)
-	else
-		buildNowPlayingHUD(nil)
-	end
+	displayNowPlaying({
+		track = hs.spotify.getCurrentTrack(),
+		artist = hs.spotify.getCurrentArtist(),
+		album = hs.spotify.getCurrentAlbum(),
+		artworkURL = hs.spotify.getCurrentTrackArtworkURL(),
+	})
 end
 
 bind({ "ctrl", "alt", "cmd" }, "O", "Show current Spotify track", showNowPlayingHUD)
