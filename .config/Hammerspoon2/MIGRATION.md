@@ -32,7 +32,28 @@ or `hs.docs.show()` locally).
 4. [x] Cheat sheet (after every bind lives in 2.0).
 5. [x] Now Playing HUD, now fed by Last.fm only (credentials read from
    `~/.zsh_keys`); spotify_player's `get key playback` returned stale state.
-6. [ ] Port `hskey` (`.zsh_aliases`) and `~/bin/popup` to `hs2`, then remove 1.x.
+6. [ ] Port `hskey` (`.zsh_aliases`) and `~/bin/popup` to `hs2` (done), then
+   remove 1.x (waiting a few days, see below).
+
+## Fallback to 1.x (until it's removed)
+
+1.x is quit, with "Launch Hammerspoon at login" off, but still installed.
+`init.lua` is only a `require("hs.ipc")` stub, so the full 1.x config lives
+in git: `0797fab` is the last commit before the migration started.
+
+To roll back:
+
+```sh
+cd ~/dotfiles && git show 0797fab:.hammerspoon/init.lua > .hammerspoon/init.lua
+```
+
+Then quit Hammerspoon 2 and start 1.x. Never run both with full configs:
+they bind the same hotkeys. `hskey` and `popup` now call `hs2`, so they need
+Hammerspoon 2 running.
+
+Once 2.0 has been fine for a few days: remove `.hammerspoon/` from dotfiles
+(tracked `init.lua` + empty `Spoons/`), `rm ~/.hammerspoon` (a symlink into
+dotfiles), and uninstall 1.x (`brew uninstall --zap --cask hammerspoon`).
 
 ## API mapping for this config
 
