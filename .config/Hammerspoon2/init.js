@@ -1,7 +1,3 @@
-// Hammerspoon 2 config, ported piece by piece from ~/.hammerspoon/init.lua.
-// Each feature moves here and is deleted there in the same commit.
-// Migration plan: MIGRATION.md in this folder.
-
 // Match 1.x: bind to physical keys, not to whatever the current layout types
 hs.hotkey.followsKeyboardLayout = false;
 
