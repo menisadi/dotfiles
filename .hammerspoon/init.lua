@@ -37,18 +37,6 @@ end
 -- 	app.launchOrFocusByBundleID("com.spotify.client")
 -- end)
 
--- Media controls: send system media keys so they reach whatever owns Now Playing
--- (Spotify desktop, spotify_player with enable_media_control, etc.)
-local function mediaKey(key)
-	return function()
-		hs.eventtap.event.newSystemKeyEvent(key, true):post()
-		hs.eventtap.event.newSystemKeyEvent(key, false):post()
-	end
-end
-bind({ "ctrl", "alt", "cmd" }, "P", "Media play/pause", mediaKey("PLAY"))
-bind({ "ctrl", "alt", "cmd" }, "]", "Media next track", mediaKey("NEXT"))
-bind({ "ctrl", "alt", "cmd" }, "[", "Media previous track", mediaKey("PREVIOUS"))
-
 -- Now Playing HUD (canvas popup with album art)
 local nowPlayingCanvas = nil
 local nowPlayingTimer = nil
@@ -192,26 +180,6 @@ end
 
 bind({ "ctrl", "alt", "cmd" }, "O", "Show current Spotify track", showNowPlayingHUD)
 
--- Keep the Mac awake for a chosen duration, driven by Amphetamine
-local function amphetamine(command)
-	local ok, _, err = hs.osascript.applescript('tell application "Amphetamine" to ' .. command)
-	if not ok then
-		hs.alert.show("Amphetamine: command failed")
-		print("Amphetamine error: " .. hs.inspect(err))
-	end
-	return ok
-end
-
-local keepAwakeChoices = {
-	{ text = "15 minutes", subText = "Keep awake for 15 minutes", duration = 15, interval = "minutes" },
-	{ text = "30 minutes", subText = "Keep awake for 30 minutes", duration = 30, interval = "minutes" },
-	{ text = "1 hour", subText = "Keep awake for 1 hour", duration = 1, interval = "hours" },
-	{ text = "3 hours", subText = "Keep awake for 3 hours", duration = 3, interval = "hours" },
-	-- Amphetamine treats duration 0 / interval 0 as an infinite session
-	{ text = "Indefinitely", subText = "Keep awake until turned off", duration = 0, interval = "0" },
-	{ text = "Off", subText = "End the current session", off = true },
-}
-
 -- Ctrl-J / Ctrl-K move the selection while a chooser is visible
 local function vimNav(chooser, count)
 	local function step(delta)
@@ -235,57 +203,6 @@ local function vimNav(chooser, count)
 		end
 	end)
 end
-
-local keepAwakeChooser = hs.chooser.new(function(choice)
-	if not choice then
-		return
-	end
-	if choice.off then
-		if amphetamine("end session") then
-			hs.alert.show("Awake: off")
-		end
-		return
-	end
-	local options = string.format(
-		"{duration:%d, interval:%s, displaySleepAllowed:false}",
-		choice.duration,
-		choice.interval
-	)
-	if amphetamine("start new session with options " .. options) then
-		hs.alert.show("Awake: " .. choice.text)
-	end
-end)
-keepAwakeChooser:choices(keepAwakeChoices)
-keepAwakeChooser:rows(#keepAwakeChoices)
-keepAwakeChooser:placeholderText("Keep awake for…")
-vimNav(keepAwakeChooser, function()
-	return #keepAwakeChoices
-end)
-
-bind({ "ctrl", "alt", "cmd" }, "A", "Keep the Mac awake", function()
-	keepAwakeChooser:show()
-end)
-
--- Show how much of the current keep-awake session is left
-local function amphetamineGet(property)
-	local ok, result = hs.osascript.applescript('tell application "Amphetamine" to get ' .. property)
-	return ok and result or nil
-end
-
-bind({ "ctrl", "alt", "cmd" }, "T", "Show keep-awake time left", function()
-	if not amphetamineGet("session is active") then
-		hs.alert.show("Awake: off")
-		return
-	end
-	local secs = amphetamineGet("session time remaining") or 0
-	if secs <= 0 then
-		hs.alert.show("Awake: indefinitely")
-		return
-	end
-	local h, m = secs // 3600, (secs % 3600) // 60
-	local text = h > 0 and string.format("%dh %dm", h, m) or string.format("%dm", math.max(m, 1))
-	hs.alert.show("Awake: " .. text .. " left")
-end)
 
 -- Searchable cheat sheet of every hotkey registered through bind()
 local cheatSheetChooser = hs.chooser.new(function(choice)

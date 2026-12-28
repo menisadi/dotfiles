@@ -17,6 +17,9 @@ or `hs.docs.show()` locally).
 - When a feature moves to `init.js`, delete it from `init.lua` in the same
   commit, so the two apps never bind the same hotkey.
 - Register every hotkey through `bind()` so the cheat sheet stays complete.
+- Hammerspoon 2 needs its own Accessibility permission (System Settings →
+  Privacy & Security → Accessibility), or posted events like media keys are
+  silently dropped. Restart the app after granting it.
 
 ## Order
 
@@ -25,7 +28,7 @@ or `hs.docs.show()` locally).
 2. [x] App launchers (⌃⇧1–0, `=`, `` ` ``), "wrong key" (⌃⇧-), mouse to
    center / upper-left, window centering / almost-full / maximize, dark mode,
    brightness, bundle ID, OCR, Hello World.
-3. [ ] Media keys, Amphetamine chooser + time left, `vimNav`.
+3. [x] Media keys, Amphetamine chooser + time left, `vimNav`.
 4. [ ] Cheat sheet (after every bind lives in 2.0).
 5. [ ] Now Playing HUD.
 6. [ ] Port `hskey` (`.zsh_aliases`) and `~/bin/popup` to `hs2`, then remove 1.x.
@@ -34,7 +37,7 @@ or `hs.docs.show()` locally).
 
 | 1.x | 2.0 | Notes |
 |---|---|---|
-| `hs.hotkey.bind(mods, key, fn)` | `hs.hotkey.bind(mods, key, onPress, onRelease)` | Modifiers `cmd` `ctrl` `alt`/`option` `shift`. `` ` `` `=` `-` work as key names; `[` `]` still untested |
+| `hs.hotkey.bind(mods, key, fn)` | `hs.hotkey.bind(mods, key, onPress, onRelease)` | Modifiers `cmd` `ctrl` `alt`/`option` `shift`. `` ` `` `=` `-` `[` `]` all work as key names |
 | `hs.hotkey.new` + `enable`/`disable` | `hs.hotkey.create(mods, key, onPress, onRelease, onRepeat)` | Created disabled; `.enable()` / `.disable()` |
 | `hs.alert.show(text)` | `hs.ui.alert(text).duration(s).show()` | Wrapped as `alert()`. Default duration / text size undocumented |
 | `hs.application.launchOrFocusByBundleID(id)` | `hs.application.launchOrFocus(bundleID)` | Returns a Promise |
@@ -62,6 +65,5 @@ or `hs.docs.show()` locally).
 
 ## Open questions
 
-- Key names `[` `]` (media keys, step 3).
 - `hs.ui.alert` default duration and text-size option (`HSUIAlert` page).
 - Rounded album art without `clipToPath`.

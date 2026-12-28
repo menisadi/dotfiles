@@ -135,4 +135,85 @@ bind(hyper, "R", "OCR screen region to clipboard", async () => {
   if (exitCode === 0 && stdout !== "") alert("OCR → clipboard");
 });
 
+// Media controls: send system media keys so they reach whatever owns Now Playing
+// (Spotify desktop, spotify_player with enable_media_control, etc.)
+const mediaKey = (key) => () => hs.eventtap.systemKeyStroke(key);
+bind(hyper, "P", "Media play/pause", mediaKey("PLAY"));
+bind(hyper, "]", "Media next track", mediaKey("NEXT"));
+bind(hyper, "[", "Media previous track", mediaKey("PREVIOUS"));
+
+// Keep the Mac awake for a chosen duration, driven by Amphetamine
+async function amphetamine(command) {
+  const r = await hs.osascript.applescript(`tell application "Amphetamine" to ${command}`);
+  if (!r.success) {
+    alert("Amphetamine: command failed");
+    console.error(`Amphetamine error: ${r.raw}`);
+  }
+  return r;
+}
+
+const keepAwakeChoices = [
+  { text: "15 minutes", subText: "Keep awake for 15 minutes", duration: 15, interval: "minutes" },
+  { text: "30 minutes", subText: "Keep awake for 30 minutes", duration: 30, interval: "minutes" },
+  { text: "1 hour", subText: "Keep awake for 1 hour", duration: 1, interval: "hours" },
+  { text: "3 hours", subText: "Keep awake for 3 hours", duration: 3, interval: "hours" },
+  // Amphetamine treats duration 0 / interval 0 as an infinite session
+  { text: "Indefinitely", subText: "Keep awake until turned off", duration: 0, interval: "0" },
+  { text: "Off", subText: "End the current session", off: true },
+];
+
+// Ctrl-J / Ctrl-K move the selection while a chooser is visible
+function vimNav(chooser, count) {
+  const step = (delta) => () => {
+    const n = count();
+    chooser.selectedRow = (chooser.selectedRow + delta + n) % n;
+  };
+  const keys = [
+    hs.hotkey.create(["ctrl"], "j", step(1), null, step(1)),
+    hs.hotkey.create(["ctrl"], "k", step(-1), null, step(-1)),
+  ];
+  chooser.onShow = () => keys.forEach((k) => k.enable());
+  chooser.onHide = () => keys.forEach((k) => k.disable());
+}
+
+const keepAwakeChooser = hs.chooser.create();
+keepAwakeChooser.setChoices(keepAwakeChoices);
+keepAwakeChooser.visibleRows = keepAwakeChoices.length;
+keepAwakeChooser.placeholder = "Keep awake for…";
+keepAwakeChooser.onSelect = async (choice) => {
+  if (!choice) return;
+  if (choice.off) {
+    if ((await amphetamine("end session")).success) alert("Awake: off");
+    return;
+  }
+  const options = `{duration:${choice.duration}, interval:${choice.interval}, displaySleepAllowed:false}`;
+  if ((await amphetamine(`start new session with options ${options}`)).success) {
+    alert(`Awake: ${choice.text}`);
+  }
+};
+vimNav(keepAwakeChooser, () => keepAwakeChoices.length);
+
+bind(hyper, "A", "Keep the Mac awake", () => keepAwakeChooser.show());
+
+// Show how much of the current keep-awake session is left
+async function amphetamineGet(property) {
+  const r = await hs.osascript.applescript(`tell application "Amphetamine" to get ${property}`);
+  return r.success ? r.result : null;
+}
+
+bind(hyper, "T", "Show keep-awake time left", async () => {
+  if (!(await amphetamineGet("session is active"))) {
+    alert("Awake: off");
+    return;
+  }
+  const secs = (await amphetamineGet("session time remaining")) ?? 0;
+  if (secs <= 0) {
+    alert("Awake: indefinitely");
+    return;
+  }
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  alert(`Awake: ${h > 0 ? `${h}h ${m}m` : `${Math.max(m, 1)}m`} left`);
+});
+
 hs.ipc.start();
