@@ -22,9 +22,9 @@ or `hs.docs.show()` locally).
 
 1. [x] Scaffold: `bind` / `alert` helpers, `followsKeyboardLayout = false`,
    `hs.ipc.start()`.
-2. [ ] App launchers (⌃⇧1–0, `=`, `` ` ``), "wrong key" (⌃⇧-), mouse to
+2. [x] App launchers (⌃⇧1–0, `=`, `` ` ``), "wrong key" (⌃⇧-), mouse to
    center / upper-left, window centering / almost-full / maximize, dark mode,
-   brightness, bundle ID, OCR.
+   brightness, bundle ID, OCR, Hello World.
 3. [ ] Media keys, Amphetamine chooser + time left, `vimNav`.
 4. [ ] Cheat sheet (after every bind lives in 2.0).
 5. [ ] Now Playing HUD.
@@ -34,7 +34,7 @@ or `hs.docs.show()` locally).
 
 | 1.x | 2.0 | Notes |
 |---|---|---|
-| `hs.hotkey.bind(mods, key, fn)` | `hs.hotkey.bind(mods, key, onPress, onRelease)` | Modifiers `cmd` `ctrl` `alt`/`option` `shift`. Names for `` ` `` `=` `-` `[` `]` unconfirmed: check `hs.keycodes.map` |
+| `hs.hotkey.bind(mods, key, fn)` | `hs.hotkey.bind(mods, key, onPress, onRelease)` | Modifiers `cmd` `ctrl` `alt`/`option` `shift`. `` ` `` `=` `-` work as key names; `[` `]` still untested |
 | `hs.hotkey.new` + `enable`/`disable` | `hs.hotkey.create(mods, key, onPress, onRelease, onRepeat)` | Created disabled; `.enable()` / `.disable()` |
 | `hs.alert.show(text)` | `hs.ui.alert(text).duration(s).show()` | Wrapped as `alert()`. Default duration / text size undocumented |
 | `hs.application.launchOrFocusByBundleID(id)` | `hs.application.launchOrFocus(bundleID)` | Returns a Promise |
@@ -62,6 +62,6 @@ or `hs.docs.show()` locally).
 
 ## Open questions
 
-- Key names for `` ` `` `=` `-` `[` `]` with `followsKeyboardLayout = false`.
+- Key names `[` `]` (media keys, step 3).
 - `hs.ui.alert` default duration and text-size option (`HSUIAlert` page).
 - Rounded album art without `clipToPath`.

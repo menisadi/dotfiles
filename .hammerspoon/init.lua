@@ -1,4 +1,4 @@
-local hk, app, win, screen = hs.hotkey, hs.application, hs.window, hs.screen
+local hk, app, screen = hs.hotkey, hs.application, hs.screen
 
 -- Every hotkey is registered through bind() so the cheat sheet stays in sync
 local bindings = {}
@@ -20,44 +20,6 @@ local function bind(mods, key, desc, fn)
 	table.insert(bindings, { text = desc, subText = label(mods, key) })
 end
 
-local excludedBundleIDs = {
-	["com.martinfekete.tuneful"] = true,
-}
-local function isExcluded(w)
-	local a = w:application()
-	return a and excludedBundleIDs[a:bundleID()]
-end
-
-bind({ "cmd", "alt", "ctrl" }, "W", "Show Hello World alert", function()
-	hs.alert.show("Hello World!")
-end)
-
--- Move mouse to screen center / upper-left
-bind({ "ctrl", "alt", "cmd" }, "C", "Move mouse to screen center", function()
-	local f = screen.mainScreen():fullFrame()
-	hs.mouse.setAbsolutePosition({ x = f.x + f.w / 2, y = f.y + f.h / 2 })
-end)
-
-bind({ "ctrl", "alt", "cmd" }, "U", "Move mouse to screen upper-left", function()
-	local f = screen.mainScreen():fullFrame()
-	hs.mouse.setAbsolutePosition({ x = f.x, y = f.y })
-end)
-
--- Center all visible windows
-bind({ "ctrl", "alt", "cmd" }, "G", "Center all visible windows", function()
-	for _, w in ipairs(win.visibleWindows()) do
-		if not isExcluded(w) then
-			local frame = w:frame()
-			local screenFrame = w:screen():frame()
-			frame.x = screenFrame.x + (screenFrame.w - frame.w) / 2
-			frame.y = screenFrame.y + (screenFrame.h - frame.h) / 2
-			w:setFrame(frame)
-		end
-	end
-	hs.alert.show("Windows centered")
-end)
-
--- App jumpers
 -- NOTE: Old bindings, kept (for now) for reference
 -- hk.bind({ "ctrl", "shift" }, "return", function()
 -- 	app.launchOrFocusByBundleID("net.kovidgoyal.kitty")
@@ -74,78 +36,6 @@ end)
 -- hk.bind({ "ctrl", "shift" }, "p", function()
 -- 	app.launchOrFocusByBundleID("com.spotify.client")
 -- end)
-
-local launchers = {
-	{ key = "1", name = "Safari", id = "com.apple.Safari" },
-	{ key = "2", name = "Kitty", id = "net.kovidgoyal.kitty" },
-	{ key = "3", name = "Slack", id = "com.tinyspeck.slackmacgap" },
-	{ key = "4", name = "Claude", id = "com.anthropic.claudefordesktop" },
-	{ key = "5", name = "Mail", id = "com.apple.mail" },
-	{ key = "6", name = "Spotify", id = "com.spotify.client" },
-	{ key = "7", name = "Todoist", id = "com.todoist.mac.Todoist" },
-	{ key = "8", name = "WhatsApp", id = "net.whatsapp.WhatsApp" },
-	{ key = "9", name = "Ghostty", id = "com.mitchellh.ghostty" },
-	{ key = "0", name = "Firefox", id = "org.mozilla.firefox" },
-	-- Temporary: trying out the new Rex terminal
-	{ key = "=", name = "Rex", id = "com.superlogical.rex" },
-	{ key = "`", name = "Claude Duet", id = "com.anthropic.aibo.macOS" },
-}
-for _, l in ipairs(launchers) do
-	bind({ "ctrl", "shift" }, l.key, "Launch " .. l.name, function()
-		app.launchOrFocusByBundleID(l.id)
-	end)
-end
-
-bind({ "ctrl", "shift" }, "-", "Wrong key", function()
-	hs.alert.show("Oh dear, that's the wrong key!")
-end)
-
--- Helpers for sizing
-local function centerAlmostFull(w, m)
-	w = w or win.focusedWindow()
-	if not w or isExcluded(w) then return end
-	m = m or 48
-	local f = w:screen():frame()
-	w:setFrame({ x = f.x + m, y = f.y + m, w = f.w - 2 * m, h = f.h - 2 * m })
-end
-local function maximize(w)
-	w = w or win.focusedWindow()
-	if not w or isExcluded(w) then return end
-	w:maximize()
-end
-
--- Apply a sizing profile to all visible windows: center w/ gaps or maximize
-local function maximizeAll()
-	hs.alert.show("Applying - Maximize")
-	for _, w in ipairs(win.visibleWindows()) do
-		maximize(w)
-	end
-end
-local function centerAlmostFullAll()
-	hs.alert.show("Applying - Almost Full")
-	for _, w in ipairs(win.visibleWindows()) do
-		centerAlmostFull(w, 48)
-	end
-end
-
--- Toggle system light/dark mode
-bind({ "ctrl", "alt", "cmd" }, "D", "Toggle light/dark mode", function()
-	hs.osascript.applescript([[
-		tell application "System Events"
-			tell appearance preferences
-				set dark mode to not dark mode
-			end tell
-		end tell
-	]])
-end)
-
-bind({ "ctrl", "alt", "cmd" }, "L", "Set brightness to max", function()
-	hs.brightness.set(100)
-end)
-
-bind({ "ctrl", "alt", "cmd" }, "B", "Center focused window almost full", centerAlmostFull)
-bind({ "ctrl", "alt", "cmd" }, "N", "Center all visible windows almost full", centerAlmostFullAll)
-bind({ "ctrl", "alt", "cmd" }, "M", "Maximize all visible windows", maximizeAll)
 
 -- Media controls: send system media keys so they reach whatever owns Now Playing
 -- (Spotify desktop, spotify_player with enable_media_control, etc.)
@@ -301,24 +191,6 @@ local function showNowPlayingHUD()
 end
 
 bind({ "ctrl", "alt", "cmd" }, "O", "Show current Spotify track", showNowPlayingHUD)
-
--- Little utility to get app IDs
-bind({ "ctrl", "alt", "cmd" }, "I", "Show frontmost app bundle ID", function()
-	local id = app.frontmostApplication():bundleID()
-	hs.alert.show(id) -- pops a toast on screen
-	hs.pasteboard.setContents(id) -- also copies it to the clipboard
-end)
-
--- OCR a screen region with macOCR (result goes to the clipboard)
-bind({ "ctrl", "alt", "cmd" }, "R", "OCR screen region to clipboard", function()
-	hs.task
-		.new("/opt/homebrew/bin/ocr", function(code, out)
-			if code == 0 and out ~= "" then
-				hs.alert.show("OCR → clipboard")
-			end
-		end)
-		:start()
-end)
 
 -- Keep the Mac awake for a chosen duration, driven by Amphetamine
 local function amphetamine(command)
