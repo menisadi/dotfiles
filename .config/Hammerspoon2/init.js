@@ -216,6 +216,119 @@ bind(hyper, "T", "Show keep-awake time left", async () => {
   alert(`Awake: ${h > 0 ? `${h}h ${m}m` : `${Math.max(m, 1)}m`} left`);
 });
 
+// Now Playing HUD (canvas popup with album art), fed by Last.fm scrobbles.
+// spotify_player's `get key playback` was tested and returned stale state.
+
+// Hammerspoon isn't started from a shell, so read the exported values directly
+function zshKey(name) {
+  const src = hs.fs.read("~/.zsh_keys") ?? "";
+  const m = src.match(new RegExp(`^export ${name}=["']?([^"'\\n]*)["']?\\s*$`, "m"));
+  return m ? m[1] : null;
+}
+
+let nowPlayingCanvas = null;
+let nowPlayingTimer = null;
+
+function hideNowPlayingHUD() {
+  nowPlayingTimer?.stop();
+  nowPlayingTimer = null;
+  nowPlayingCanvas?.destroy();
+  nowPlayingCanvas = null;
+}
+
+function buildNowPlayingHUD(info, artwork) {
+  hideNowPlayingHUD();
+
+  const track = info.track || "Unknown Track";
+  const artist = info.artist || "Unknown Artist";
+  const album = info.album || "";
+
+  const w = 475, h = 125, pad = 15, art = 95;
+  const s = hs.screen.main().frame;
+  const c = hs.canvas.create({ x: s.x + (s.w - w) / 2, y: s.y + 80, w, h });
+  c.level("floating");
+  c.behavior("canJoinAllSpaces");
+
+  const elements = [
+    {
+      type: "rectangle",
+      action: "fill",
+      fillColor: { red: 0.08, green: 0.08, blue: 0.08, alpha: 0.92 },
+      roundedRectRadii: 18,
+      frame: { x: 0, y: 0, w, h },
+    },
+  ];
+
+  if (artwork) {
+    const artFrame = { x: pad, y: pad, w: art, h: art };
+    elements.push(
+      { type: "rectangle", action: "clip", roundedRectRadii: 8, frame: artFrame },
+      { type: "image", image: artwork, imageScaling: "scaleProportionally", frame: artFrame },
+      { type: "resetClip" },
+    );
+  }
+
+  const textX = pad + (artwork ? art + pad : 0);
+  const textW = w - textX - pad;
+  elements.push(
+    { type: "text", text: track, textWeight: "bold", textSize: 20, textColor: { white: 1 },
+      frame: { x: textX, y: pad, w: textW, h: 28 } },
+    { type: "text", text: artist, textSize: 16, textColor: { white: 0.85 },
+      frame: { x: textX, y: pad + 30, w: textW, h: 25 } },
+  );
+  if (album) {
+    elements.push({ type: "text", text: album, textSize: 15, textColor: { white: 0.6 },
+      frame: { x: textX, y: pad + 58, w: textW, h: 25 } });
+  }
+  c.appendElements(elements);
+
+  nowPlayingCanvas = c;
+  c.show(0.15);
+  nowPlayingTimer = hs.timer.doAfter(4, () => {
+    if (nowPlayingCanvas === c) {
+      nowPlayingTimer = null;
+      nowPlayingCanvas = null;
+      c.destroy(0.4);
+    }
+  });
+}
+
+async function showNowPlayingHUD() {
+  const apiKey = zshKey("LASTFM_API_KEY");
+  const user = zshKey("LASTFM_USERNAME");
+  if (!apiKey || !user) {
+    alert("Last.fm credentials missing in ~/.zsh_keys");
+    return;
+  }
+  const res = await hs.http.get(
+    "https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&format=json&limit=1" +
+      `&user=${encodeURIComponent(user)}&api_key=${encodeURIComponent(apiKey)}`,
+  );
+  let t = null;
+  if (res.status === 200) {
+    try {
+      const tracks = JSON.parse(res.body).recenttracks?.track;
+      t = Array.isArray(tracks) ? tracks[0] : tracks; // a single track isn't wrapped in an array
+    } catch {
+      console.error(`Last.fm: bad response: ${res.body.slice(0, 200)}`);
+    }
+  } else {
+    console.error(`Last.fm: HTTP ${res.status}`);
+  }
+  if (t?.["@attr"]?.nowplaying !== "true") {
+    alert("Nothing playing");
+    return;
+  }
+  const artURL = t.image?.at(-1)?.["#text"]; // last entry is the largest size
+  const artwork = artURL ? await HSImage.fromURL(artURL).catch(() => null) : null;
+  buildNowPlayingHUD(
+    { track: t.name, artist: t.artist?.["#text"], album: t.album?.["#text"] },
+    artwork,
+  );
+}
+
+bind(hyper, "O", "Show current track (Last.fm)", showNowPlayingHUD);
+
 // Searchable cheat sheet of every hotkey registered through bind()
 const cheatSheetChooser = hs.chooser.create();
 cheatSheetChooser.onSelect = (choice) => {
