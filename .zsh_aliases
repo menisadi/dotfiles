@@ -304,17 +304,9 @@ leaf() {
 	LEAF_THEME=$theme command leaf "$@"
 }
 
-# hskey: check if a key is free for ⌃⌥⌘ and ⌃⇧ in Hammerspoon (e.g. `hskey h`)
+# hskey: check if a key is free for ⌃⌥⌘ and ⌃⇧ in Hammerspoon 2 (e.g. `hskey h`)
 hskey() {
-	hs -c "
-  local k = '${1:u}'
-  for _, m in ipairs({ {'ctrl','alt','cmd'}, {'ctrl','shift'} }) do
-   local p = (#m == 3) and '⌃⌥⌘' or '⌃⇧'
-   local s = hs.hotkey.systemAssigned(m, k) and 'macOS shortcut'
-    or hs.hotkey.assignable(m, k) and 'free'
-    or 'taken (Hammerspoon or another app)'
-   print(p .. k .. '  ' .. s)
-  end"
+	printf '%s\n' "const K = '${1:u}'; [['ctrl','alt','cmd'],['ctrl','shift']].map(m => (m.length === 3 ? '⌃⌥⌘' : '⌃⇧') + K + '  ' + (hs.hotkey.systemAssigned(m, K) ? 'macOS shortcut' : hs.hotkey.assignable(m, K) ? 'free' : 'taken (Hammerspoon or another app)')).join('\n')" | hs2 --no-prompt
 }
 
 # hogs: top N processes by CPU (default 3)
