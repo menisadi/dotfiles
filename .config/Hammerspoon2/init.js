@@ -216,4 +216,16 @@ bind(hyper, "T", "Show keep-awake time left", async () => {
   alert(`Awake: ${h > 0 ? `${h}h ${m}m` : `${Math.max(m, 1)}m`} left`);
 });
 
+// Searchable cheat sheet of every hotkey registered through bind()
+const cheatSheetChooser = hs.chooser.create();
+cheatSheetChooser.onSelect = (choice) => {
+  if (!choice) return;
+  alert(`${choice.text} (${choice.subText})`);
+};
+vimNav(cheatSheetChooser, () => bindings.length);
+bind(hyper, "K", "Show cheat sheet", () => {
+  cheatSheetChooser.setChoices(bindings);
+  cheatSheetChooser.show();
+});
+
 hs.ipc.start();

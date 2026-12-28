@@ -180,43 +180,4 @@ end
 
 bind({ "ctrl", "alt", "cmd" }, "O", "Show current Spotify track", showNowPlayingHUD)
 
--- Ctrl-J / Ctrl-K move the selection while a chooser is visible
-local function vimNav(chooser, count)
-	local function step(delta)
-		return function()
-			local n = count()
-			chooser:selectedRow((chooser:selectedRow() - 1 + delta) % n + 1)
-		end
-	end
-	local keys = {}
-	for key, delta in pairs({ j = 1, k = -1 }) do
-		keys[#keys + 1] = hk.new({ "ctrl" }, key, step(delta), nil, step(delta))
-	end
-	chooser:showCallback(function()
-		for _, k in ipairs(keys) do
-			k:enable()
-		end
-	end)
-	chooser:hideCallback(function()
-		for _, k in ipairs(keys) do
-			k:disable()
-		end
-	end)
-end
-
--- Searchable cheat sheet of every hotkey registered through bind()
-local cheatSheetChooser = hs.chooser.new(function(choice)
-	if not choice then
-		return
-	end
-	hs.alert.show(choice.text .. " (" .. choice.subText .. ")")
-end)
-vimNav(cheatSheetChooser, function()
-	return #bindings
-end)
-bind({ "ctrl", "alt", "cmd" }, "K", "Show cheat sheet", function()
-	cheatSheetChooser:choices(bindings)
-	cheatSheetChooser:show()
-end)
-
 require("hs.ipc")

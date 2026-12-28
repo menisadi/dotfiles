@@ -29,7 +29,7 @@ or `hs.docs.show()` locally).
    center / upper-left, window centering / almost-full / maximize, dark mode,
    brightness, bundle ID, OCR, Hello World.
 3. [x] Media keys, Amphetamine chooser + time left, `vimNav`.
-4. [ ] Cheat sheet (after every bind lives in 2.0).
+4. [x] Cheat sheet (after every bind lives in 2.0).
 5. [ ] Now Playing HUD.
 6. [ ] Port `hskey` (`.zsh_aliases`) and `~/bin/popup` to `hs2`, then remove 1.x.
 
