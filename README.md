@@ -67,20 +67,29 @@ mv /tmp/saved_queries ~/Library/Application\ Support/lazysql/
 ```
 > lazysql's `config.toml` references DB credentials (and the prod host) via `${env:VAR}` placeholders — see `.zsh_keys` (untracked, not in this repo) for the actual values.
 
-7. Install vim-plug (Vim plugin manager):
+7. **(Espanso only)** Espanso on macOS reads `~/Library/Application Support/espanso/` instead of `~/.config/espanso/`. Only `config/default.yml` and `match/base.yml` are tracked; private snippets (e.g. email addresses) live in an untracked `~/.config/espanso/match/emails.yml`. Stop espanso, move the private file over, then bridge:
+```bash
+espanso stop
+mv ~/Library/Application\ Support/espanso/match/emails.yml ~/.config/espanso/match/
+rm -rf ~/Library/Application\ Support/espanso
+ln -sf ~/.config/espanso ~/Library/Application\ Support/espanso
+espanso start
+```
+
+8. Install vim-plug (Vim plugin manager):
 ```bash
 curl -fLo ~/.vim/autoload/plug.vim --create-dirs \
   https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 ```
 Then open Vim and run `:PlugInstall`.
 
-8. Install TPM (Tmux Plugin Manager):
+9. Install TPM (Tmux Plugin Manager):
 ```bash
 git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 ```
 Then open Tmux and press `prefix + I` to install plugins.
 
-9. **(Rex only)** Rex keeps font, theme and option-key settings in macOS preferences, not in `init.lua`. After `stow .`, quit Rex and restore them:
+10. **(Rex only)** Rex keeps font, theme and option-key settings in macOS preferences, not in `init.lua`. After `stow .`, quit Rex and restore them:
 ```bash
 ~/.config/rex/restore.sh
 ```
