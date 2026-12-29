@@ -41,3 +41,17 @@ matches:
 
   - trigger: ":gpm"
     replace: "git push origin main"
+
+# copy a URL first, then type the link text
+  - trigger: ":mdl"          
+    replace: "[$|$]({{clip}})"
+    vars:
+      - name: clip
+        type: clipboard
+
+  - trigger: ":alp"
+    replace: "α"
+  - trigger: ":eps"
+    replace: "ε"
+  - trigger: ":dlt"
+    replace: "δ"
